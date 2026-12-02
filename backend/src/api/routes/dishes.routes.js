@@ -1,5 +1,7 @@
 const express = require("express");
 
+const authMiddleware = require("../../middleware/auth.middleware");
+
 const {
   getDishes,
   getDishById,
@@ -10,14 +12,14 @@ const {
 
 const router = express.Router();
 
-router.get("/", getDishes);
+router.get("/", authMiddleware, getDishes);
 
-router.get("/:id", getDishById);
+router.get("/:id", authMiddleware, getDishById);
 
-router.post("/", createDish);
+router.post("/", authMiddleware, createDish);
 
-router.patch("/:id", updateDish);
+router.patch("/:id", authMiddleware, updateDish);
 
-router.delete("/:id", deleteDish);
+router.delete("/:id", authMiddleware, deleteDish);
 
 module.exports = router;
