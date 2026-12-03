@@ -25,15 +25,21 @@ const getMe = async (req, res) => {
 const updateMe = async (req, res) => {
   try {
     const userId = req.user.userId;
-    const { name, email } = req.body;
+    const { name } = req.body;
 
-    if (!name || !email) {
+    if (!name) {
       return res.status(400).json({
-        message: "Name and email are required",
+        message: "Name is required",
       });
     }
 
-    const user = await usersService.updateUser(userId, name, email);
+    if (Object.prototype.hasOwnProperty.call(req.body, "email")) {
+      return res.status(400).json({
+        message: "Email cannot be changed",
+      });
+    }
+
+    const user = await usersService.updateUser(userId, name);
 
     res.json({
       message: "User updated successfully",

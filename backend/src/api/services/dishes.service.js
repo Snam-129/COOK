@@ -225,9 +225,11 @@ const updateDish = async (
       dishId,
     ]);
 
-    await connection.query(`DELETE FROM dish_moods WHERE dish_id = ?`, [
-      dishId,
-    ]);
+    if (moods !== undefined) {
+      await connection.query(`DELETE FROM dish_moods WHERE dish_id = ?`, [
+        dishId,
+      ]);
+    }
 
     for (const ingredient of ingredients) {
       await connection.query(
@@ -263,17 +265,19 @@ const updateDish = async (
       );
     }
 
-    for (const moodId of moods) {
-      await connection.query(
-        `
-        INSERT INTO dish_moods (
-          dish_id,
-          mood_id
-        )
-        VALUES (?, ?)
-        `,
-        [dishId, moodId],
-      );
+    if (moods !== undefined) {
+      for (const moodId of moods) {
+        await connection.query(
+          `
+          INSERT INTO dish_moods (
+            dish_id,
+            mood_id
+          )
+          VALUES (?, ?)
+          `,
+          [dishId, moodId],
+        );
+      }
     }
 
     await connection.commit();

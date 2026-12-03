@@ -14,21 +14,21 @@ function ProfileForm({ user }) {
   const { updateUser } = useAuth();
   const toast = useToast();
 
-  const [form, setForm] = useState({ name: user.name || "", email: user.email || "" });
+  const [form, setForm] = useState({ name: user.name || "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const changed = form.name.trim() !== user.name || form.email.trim() !== user.email;
+  const changed = form.name.trim() !== (user.name || "");
 
-  const handleChange = (field) => (event) => {
-    setForm((current) => ({ ...current, [field]: event.target.value }));
+  const handleNameChange = (event) => {
+    setForm((current) => ({ ...current, name: event.target.value }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const validation = validateProfileForm(form);
+    const validation = validateProfileForm({ name: form.name });
     setErrors(validation);
     setServerError("");
 
@@ -36,7 +36,7 @@ function ProfileForm({ user }) {
 
     try {
       setSaving(true);
-      const result = await updateMe({ name: form.name.trim(), email: form.email.trim() });
+      const result = await updateMe({ name: form.name.trim() });
       updateUser(result.user);
       toast.success("Đã lưu thông tin tài khoản");
     } catch (error) {
@@ -54,13 +54,18 @@ function ProfileForm({ user }) {
         </p>
       )}
 
-      <Input label="Tên" value={form.name} onChange={handleChange("name")} error={errors.name} />
+      <Input
+        label="Tên"
+        value={form.name}
+        onChange={handleNameChange}
+        error={errors.name}
+      />
       <Input
         label="Email"
         type="email"
-        value={form.email}
-        onChange={handleChange("email")}
-        error={errors.email}
+        value={user.email || ""}
+        disabled
+        hint="Email không thể thay đổi."
       />
 
       <div className="flex justify-end">

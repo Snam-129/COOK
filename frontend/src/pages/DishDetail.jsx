@@ -42,7 +42,10 @@ function DishDetail() {
           message={dishQuery.error || "Không tìm thấy món ăn."}
           onRetry={dishQuery.reload}
         />
-        <Link to="/dishes" className="mt-4 inline-block text-brick-deep hover:underline">
+        <Link
+          to="/dishes"
+          className="mt-4 inline-block text-brick-deep hover:underline"
+        >
           ← Quay lại danh sách món ăn
         </Link>
       </div>
@@ -50,9 +53,13 @@ function DishDetail() {
   }
 
   const dish = dishQuery.data;
-  const pantryIds = new Set((pantryQuery.data || []).map((item) => Number(item.ingredient_id)));
+  const pantryIds = new Set(
+    (pantryQuery.data || []).map((item) => Number(item.ingredient_id)),
+  );
   const cartIds = new Set(
-    (cartQuery.data || []).filter((item) => !item.is_completed).map((item) => Number(item.ingredient_id)),
+    (cartQuery.data || [])
+      .filter((item) => !item.is_completed)
+      .map((item) => Number(item.ingredient_id)),
   );
 
   const ingredients = dish.ingredients || [];
@@ -70,7 +77,8 @@ function DishDetail() {
     setAddingIds((current) => current.filter((value) => !ids.includes(value)));
 
     if (ok) toast.success(`Đã thêm ${ok} nguyên liệu vào giỏ đi chợ`);
-    if (failed) toast.error(`Có ${failed} nguyên liệu chưa thêm được, hãy thử lại`);
+    if (failed)
+      toast.error(`Có ${failed} nguyên liệu chưa thêm được, hãy thử lại`);
     cartQuery.reload();
   };
 
@@ -96,13 +104,22 @@ function DishDetail() {
 
       <header className="mb-8 animate-fade-up">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-6xl">{dish.name}</h1>
+          <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-6xl">
+            {dish.name}
+          </h1>
 
           <div className="flex gap-2">
-            <Link to={`/dishes/${dish.id}/edit`} className={buttonClasses("outline", "sm")}>
+            <Link
+              to={`/dishes/${dish.id}/edit`}
+              className={buttonClasses("outline", "sm")}
+            >
               Sửa món
             </Link>
-            <Button variant="danger" size="sm" onClick={() => setConfirmDelete(true)}>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={() => setConfirmDelete(true)}
+            >
               Xóa
             </Button>
           </div>
@@ -124,15 +141,6 @@ function DishDetail() {
             Độ khó: {dish.difficulty || "Chưa cập nhật"}
           </span>
 
-          {(dish.moods || []).map((mood) => (
-            <Link
-              key={mood.id}
-              to={`/dishes?mood=${mood.id}`}
-              className="rounded-full bg-ink/10 px-3 py-2 text-ink transition hover:bg-ink/15"
-            >
-              {mood.name}
-            </Link>
-          ))}
         </div>
       </header>
 

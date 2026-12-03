@@ -45,12 +45,12 @@ const createDish = async (req, res) => {
       difficulty,
       ingredients,
       steps,
-      moods,
+      moods = [],
     } = req.body;
 
-    if (!name || !ingredients || !steps || !moods) {
+    if (!name || !ingredients || !steps) {
       return res.status(400).json({
-        message: "Name, ingredients, steps and moods are required",
+        message: "Name, ingredients and steps are required",
       });
     }
 
@@ -91,9 +91,9 @@ const updateDish = async (req, res) => {
       moods,
     } = req.body;
 
-    if (!name || !ingredients || !steps || !moods) {
+    if (!name || !ingredients || !steps) {
       return res.status(400).json({
-        message: "Name, ingredients, steps and moods are required",
+        message: "Name, ingredients and steps are required",
       });
     }
 

@@ -12,9 +12,9 @@ const {
 
 const router = express.Router();
 
-router.get("/", authMiddleware, getDishes);
+router.get("/", getDishes);
 
-router.get("/:id", authMiddleware, getDishById);
+router.get("/:id", getDishById);
 
 router.post("/", authMiddleware, createDish);
 

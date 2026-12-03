@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import AuthCard from "../components/ui/AuthCard";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
+import GoogleLoginButton from "../components/ui/GoogleLoginButton";
 import { useAuth } from "../context/AuthContext";
 import { loginUser } from "../services/auth.service";
 import { validateLoginForm } from "../utils/validation";
@@ -19,7 +20,6 @@ function Login() {
   const from = location.state?.from;
   const target = from ? `${from.pathname}${from.search || ""}` : "/";
 
-  // Đã đăng nhập (kể cả ngay sau khi login thành công) -> về trang đang muốn vào
   if (isAuthenticated) {
     return <Navigate to={target} replace />;
   }
@@ -39,7 +39,10 @@ function Login() {
 
     try {
       setLoading(true);
-      const data = await loginUser({ email: form.email.trim(), password: form.password });
+      const data = await loginUser({
+        email: form.email.trim(),
+        password: form.password,
+      });
       login(data.token);
     } catch (error) {
       setServerError(error.message);
@@ -54,7 +57,10 @@ function Login() {
       footer={
         <>
           Chưa có tài khoản?{" "}
-          <Link to="/register" className="font-semibold text-brick-deep hover:underline">
+          <Link
+            to="/register"
+            className="font-semibold text-brick-deep hover:underline"
+          >
             Đăng ký
           </Link>
         </>
@@ -73,7 +79,10 @@ function Login() {
       )}
 
       {serverError && (
-        <p role="alert" className="mb-4 animate-pop rounded-lg bg-brick/10 px-4 py-3 text-sm text-brick-deep">
+        <p
+          role="alert"
+          className="mb-4 animate-pop rounded-lg bg-brick/10 px-4 py-3 text-sm text-brick-deep"
+        >
           {serverError}
         </p>
       )}
@@ -99,10 +108,26 @@ function Login() {
           error={errors.password}
         />
 
-        <Button type="submit" variant="dark" size="lg" className="w-full" loading={loading}>
+        <Button
+          type="submit"
+          variant="dark"
+          size="lg"
+          className="w-full"
+          loading={loading}
+        >
           {loading ? "Đang đăng nhập..." : "Đăng nhập"}
         </Button>
       </form>
+
+      <div className="my-6 flex items-center gap-3">
+        <div className="h-px flex-1 bg-ink/10" />
+        <span className="text-xs uppercase tracking-widest text-ink/40">
+          Hoặc
+        </span>
+        <div className="h-px flex-1 bg-ink/10" />
+      </div>
+
+      <GoogleLoginButton />
     </AuthCard>
   );
 }

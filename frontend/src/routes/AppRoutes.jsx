@@ -25,9 +25,9 @@ function AppRoutes() {
           <Route path="/register" element={<Register />} />
           <Route path="/ingredients" element={<Ingredients />} />
 
-          <Route path="/dishes" element={guard(<Dishes />)} />
+          <Route path="/dishes" element={<Dishes />} />
           <Route path="/dishes/new" element={guard(<DishForm />)} />
-          <Route path="/dishes/:id" element={guard(<DishDetail />)} />
+          <Route path="/dishes/:id" element={<DishDetail />} />
           <Route path="/dishes/:id/edit" element={guard(<DishForm />)} />
 
           <Route path="/pantry" element={guard(<Pantry />)} />

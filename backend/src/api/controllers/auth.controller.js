@@ -50,7 +50,33 @@ const login = async (req, res) => {
   }
 };
 
+const googleLogin = async (req, res) => {
+  try {
+    const { code } = req.body;
+
+    if (!code) {
+      return res.status(400).json({
+        message: "Google authorization code is required",
+      });
+    }
+
+    const result = await authService.googleLogin(code);
+
+    res.json({
+      message: "Google login successful",
+      ...result,
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(error.status || 500).json({
+      message: error.message || "Failed to login with Google",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
+  googleLogin,
 };

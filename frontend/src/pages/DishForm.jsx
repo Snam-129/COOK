@@ -4,7 +4,6 @@ import useFetch from "../hooks/useFetch";
 import { useToast } from "../context/ToastContext";
 import { createDish, getDishById, updateDish } from "../services/dishes.service";
 import { getIngredients } from "../services/ingredients.service";
-import { getMoods } from "../services/moods.service";
 import Button from "../components/ui/Button";
 import Input, { Select, Textarea } from "../components/ui/Input";
 import { CardGridSkeleton, ErrorState, PageHeader } from "../components/ui/Feedback";
@@ -29,7 +28,6 @@ function buildInitial(dish) {
       description: "",
       cooking_time: "",
       difficulty: DIFFICULTIES[0],
-      moods: [],
       ingredients: [newIngredientRow()],
       steps: [newStepRow()],
     };
@@ -48,13 +46,12 @@ function buildInitial(dish) {
     description: dish.description || "",
     cooking_time: dish.cooking_time ?? "",
     difficulty: dish.difficulty || DIFFICULTIES[0],
-    moods: (dish.moods || []).map((mood) => mood.id),
     ingredients: ingredients.length ? ingredients : [newIngredientRow()],
     steps: steps.length ? steps : [newStepRow()],
   };
 }
 
-function DishEditor({ dish, ingredientOptions, moodOptions }) {
+function DishEditor({ dish, ingredientOptions }) {
   const navigate = useNavigate();
   const toast = useToast();
 
@@ -82,14 +79,6 @@ function DishEditor({ dish, ingredientOptions, moodOptions }) {
           : current[field],
     }));
 
-  const toggleMood = (id) =>
-    setForm((current) => ({
-      ...current,
-      moods: current.moods.includes(id)
-        ? current.moods.filter((value) => value !== id)
-        : [...current.moods, id],
-    }));
-
   // Mỗi nguyên liệu chỉ được chọn một lần trong cùng một món
   const chosen = new Set(form.ingredients.map((row) => String(row.ingredient_id)).filter(Boolean));
 
@@ -109,7 +98,6 @@ function DishEditor({ dish, ingredientOptions, moodOptions }) {
       description: form.description.trim(),
       cooking_time: Number(form.cooking_time),
       difficulty: form.difficulty,
-      moods: form.moods,
       ingredients: form.ingredients
         .filter((row) => row.ingredient_id)
         .map((row) => ({
@@ -180,35 +168,6 @@ function DishEditor({ dish, ingredientOptions, moodOptions }) {
           </Select>
         </div>
 
-        <div>
-          <p className="mb-2 text-sm font-medium text-ink/85">Hợp với tâm trạng</p>
-          <div className="flex flex-wrap gap-2">
-            {moodOptions.map((mood) => {
-              const active = form.moods.includes(mood.id);
-
-              return (
-                <button
-                  key={mood.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => toggleMood(mood.id)}
-                  className={`rounded-full border px-4 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${
-                    active
-                      ? "border-ink bg-ink text-paper"
-                      : "border-ink/20 bg-paper text-ink/85 hover:border-brick"
-                  }`}
-                >
-                  {mood.name}
-                </button>
-              );
-            })}
-          </div>
-          {errors.moods && (
-            <p role="alert" className="mt-1 text-sm text-brick-deep">
-              {errors.moods}
-            </p>
-          )}
-        </div>
       </section>
 
       <section className="animate-fade-up rounded-2xl border border-ink/10 bg-paper p-5">
@@ -360,15 +319,13 @@ function DishForm() {
   const isEdit = Boolean(id);
 
   const ingredients = useFetch(getIngredients, []);
-  const moods = useFetch(getMoods, []);
   const dish = useFetch(() => (isEdit ? getDishById(id) : Promise.resolve(null)), [id]);
 
-  const error = ingredients.error || moods.error || dish.error;
-  const ready = !ingredients.loading && !moods.loading && !dish.loading;
+  const error = ingredients.error || dish.error;
+  const ready = !ingredients.loading && !dish.loading;
 
   const retry = () => {
     ingredients.reload();
-    moods.reload();
     dish.reload();
   };
 
@@ -392,7 +349,6 @@ function DishForm() {
           key={id || "new"}
           dish={dish.data}
           ingredientOptions={ingredients.data || []}
-          moodOptions={moods.data || []}
         />
       )}
     </div>

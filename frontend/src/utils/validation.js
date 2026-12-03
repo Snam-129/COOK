@@ -44,21 +44,21 @@ export const validateRegisterForm = ({ name, email, password, confirmPassword })
   return errors;
 };
 
-export const validateProfileForm = ({ name, email }) => {
+export const validateProfileForm = ({ name }) => {
   const errors = {};
 
   if (!name.trim()) errors.name = "Vui lòng nhập tên";
 
-  if (!email.trim()) {
-    errors.email = "Vui lòng nhập email";
-  } else if (!validateEmail(email.trim())) {
-    errors.email = "Email không hợp lệ";
-  }
-
   return errors;
 };
 
-export const validateDishForm = ({ name, cooking_time, difficulty, moods, ingredients, steps }) => {
+export const validateDishForm = ({
+  name,
+  cooking_time,
+  difficulty,
+  ingredients,
+  steps,
+}) => {
   const errors = {};
 
   if (!name.trim()) errors.name = "Vui lòng nhập tên món";
@@ -69,8 +69,6 @@ export const validateDishForm = ({ name, cooking_time, difficulty, moods, ingred
   }
 
   if (!difficulty) errors.difficulty = "Chọn độ khó";
-
-  if (moods.length === 0) errors.moods = "Chọn ít nhất một tâm trạng";
 
   const filled = ingredients.filter((item) => item.ingredient_id || item.quantity.trim());
   if (filled.length === 0) {

@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import useFetch from "../hooks/useFetch";
-import { getMoods } from "../services/moods.service";
 import { getPopularIngredients } from "../services/ingredients.service";
 import EditorialRow from "../components/ui/EditorialRow";
-import { Skeleton } from "../components/ui/Feedback";
 import { buttonClasses } from "../components/ui/buttonStyles";
 
 const WORDS = ["cà chua", "hành tím", "gừng", "rau thơm"];
@@ -69,7 +67,6 @@ function RotatingWord() {
 
 function Home() {
   const { isAuthenticated, user } = useAuth();
-  const moods = useFetch(() => getMoods().catch(() => []), []);
   const popular = useFetch(() => getPopularIngredients().catch(() => []), []);
 
   return (
@@ -208,35 +205,8 @@ function Home() {
           ))}
         </ul>
 
-        <section className="mt-24">
-          <h2 className="mb-2 text-[clamp(1.6rem,3vw,2.2rem)] font-semibold">
-            Bạn đang muốn ăn gì?
-          </h2>
-          <p className="font-light text-ink/75">
-            Chọn một tâm trạng, Cook lọc món phù hợp.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            {moods.loading &&
-              Array.from({ length: 5 }, (_, index) => (
-                <Skeleton key={index} className="h-10 w-24 rounded-full" />
-              ))}
-
-            {/* Chỉ đổi màu khi hover, không di chuyển */}
-            {(moods.data || []).map((mood) => (
-              <Link
-                key={mood.id}
-                to={`/dishes?mood=${mood.id}`}
-                className="rounded-full border border-ink/25 px-5 py-2 text-sm font-medium text-ink transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper"
-              >
-                {mood.name}
-              </Link>
-            ))}
-          </div>
-        </section>
-
         {(popular.data || []).length > 0 && (
-          <section className="mt-20">
+          <section className="mt-24">
             <h2 className="mb-5 text-[clamp(1.6rem,3vw,2.2rem)] font-semibold">
               Nguyên liệu phổ biến
             </h2>

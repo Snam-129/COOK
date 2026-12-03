@@ -7,6 +7,7 @@ const getUserById = async (userId) => {
       id,
       name,
       email,
+      avatar,
       created_at
     FROM users
     WHERE id = ?
@@ -17,30 +18,14 @@ const getUserById = async (userId) => {
   return rows[0];
 };
 
-const updateUser = async (userId, name, email) => {
-  const [existingUsers] = await pool.query(
-    `
-    SELECT id
-    FROM users
-    WHERE email = ?
-      AND id != ?
-    `,
-    [email, userId],
-  );
-
-  if (existingUsers.length > 0) {
-    const error = new Error("Email already exists");
-    error.status = 409;
-    throw error;
-  }
-
+const updateUser = async (userId, name) => {
   await pool.query(
     `
     UPDATE users
-    SET name = ?, email = ?
+    SET name = ?
     WHERE id = ?
     `,
-    [name, email, userId],
+    [name, userId],
   );
 
   return getUserById(userId);

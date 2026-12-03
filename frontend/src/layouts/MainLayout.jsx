@@ -15,7 +15,6 @@ function MainLayout({ children }) {
       <Cursor />
       <Navbar />
 
-      {/* key theo đường dẫn: mỗi lần chuyển trang nội dung mờ dần hiện ra */}
       <main key={pathname} className="flex-1 animate-fade-in">
         {children}
       </main>
@@ -26,7 +25,8 @@ function MainLayout({ children }) {
             Cook<span className="text-brick">.</span>
           </p>
           <p className="max-w-xs text-sm font-light text-paper/70">
-            Một không gian tối giản để lưu giữ công thức, kho bếp và danh sách đi chợ.
+            Một không gian tối giản để lưu giữ công thức, kho bếp và danh sách
+            đi chợ.
           </p>
         </div>
       </footer>
