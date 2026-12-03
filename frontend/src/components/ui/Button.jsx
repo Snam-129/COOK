@@ -1,10 +1,26 @@
-function Button({ children, type = "button", onClick, className = "" }) {
+import Spinner from "./Spinner";
+import { buttonClasses } from "./buttonStyles";
+
+function Button({
+  children,
+  type = "button",
+  onClick,
+  className = "",
+  variant = "primary",
+  size = "md",
+  loading = false,
+  disabled = false,
+  ...rest
+}) {
   return (
     <button
       type={type}
       onClick={onClick}
-      className={`px-4 py-2 rounded-lg font-medium transition ${className}`}
+      disabled={disabled || loading}
+      className={`${buttonClasses(variant, size)} ${className}`}
+      {...rest}
     >
+      {loading && <Spinner />}
       {children}
     </button>
   );

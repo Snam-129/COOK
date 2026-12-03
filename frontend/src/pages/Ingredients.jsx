@@ -1,139 +1,119 @@
-import { useEffect, useState } from "react";
-import {
-  getIngredients,
-  getPopularIngredients,
-} from "../services/ingredients.service";
+import { useState } from "react";
+import useFetch from "../hooks/useFetch";
+import { getIngredients, getPopularIngredients } from "../services/ingredients.service";
 import IngredientCard from "../components/ui/IngredientCard";
+import IngredientDetailModal from "../components/ingredients/IngredientDetailModal";
+import Input from "../components/ui/Input";
+import { CardGridSkeleton, EmptyState, ErrorState, PageHeader } from "../components/ui/Feedback";
+import { normalize } from "../utils/text";
 
+const ALL = "Tất cả";
 
 function Ingredients() {
-  const [ingredients, setIngredients] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [popularIngredients, setPopularIngredients] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(ALL);
+  const [selectedId, setSelectedId] = useState(null);
 
-  useEffect(() => {
-    const fetchIngredients = async () => {
-      try {
-        setLoading(true);
-        const [data, popularData] = await Promise.all([
-  getIngredients(),
-  getPopularIngredients(),
-]);
+  const all = useFetch(getIngredients, []);
+  const popular = useFetch(() => getPopularIngredients().catch(() => []), []);
 
-setIngredients(data);
-setPopularIngredients(popularData);
-      } catch (error) {
-        setError(error.message);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const ingredients = all.data || [];
+  const categories = [ALL, ...new Set(ingredients.map((item) => item.category).filter(Boolean))];
 
-    fetchIngredients();
-  }, []);
-
-  if (loading) {
-  return (
-    <div className="p-4 text-center text-gray-500">
-      Loading ingredients...
-    </div>
+  const keyword = normalize(search);
+  const filtered = ingredients.filter(
+    (item) =>
+      normalize(item.name).includes(keyword) &&
+      (selectedCategory === ALL || item.category === selectedCategory),
   );
-}
 
-  if (error) {
-  return (
-    <div
-      role="alert"
-      className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
-    >
-      <p className="font-semibold">Unable to load ingredients</p>
-      <p className="mt-1 text-sm">{error}</p>
-    </div>
-  );
-}
-
-  if (ingredients.length === 0) {
-  return (
-    <div className="p-8 text-center">
-      <h2 className="text-lg font-semibold">No ingredients yet</h2>
-      <p className="mt-2 text-gray-500">
-        Ingredients will appear here when available.
-      </p>
-    </div>
-  );
-}
-
-  const categories = [
-    "All",
-    ...new Set(
-      ingredients.map((ingredient) => ingredient.category).filter(Boolean),
-    ),
-  ];
-
-  const filteredIngredients = ingredients.filter((ingredient) => {
-    const matchesSearch = ingredient.name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-
-    const matchesCategory =
-      selectedCategory === "All" || ingredient.category === selectedCategory;
-
-    return matchesSearch && matchesCategory;
-  });
+  const showPopular = (popular.data || []).length > 0 && !keyword && selectedCategory === ALL;
 
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Ingredients</h1>
-      
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search ingredients..."
-        className="mb-4 w-full rounded-lg border p-3"
-      />
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <PageHeader title="Nguyên liệu" subtitle="Bấm vào một nguyên liệu để xem và thêm vào kho hoặc giỏ." />
 
-      <select
-        value={selectedCategory}
-        onChange={(e) => setSelectedCategory(e.target.value)}
-        className="mb-4 w-full rounded-lg border bg-white p-3"
-      >
-        {categories.map((category) => (
-          <option key={category} value={category}>
-            {category}
-          </option>
-        ))}
-      </select>
+      {all.loading && <CardGridSkeleton count={9} height="h-24" />}
 
-      {popularIngredients.length > 0 && (
-  <section className="mb-8">
-    <h2 className="mb-3 text-xl font-semibold">
-      Popular Ingredients
-    </h2>
+      {!all.loading && all.error && <ErrorState message={all.error} onRetry={all.reload} />}
 
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {popularIngredients.map((ingredient) => (
-        <IngredientCard
-          key={ingredient.id}
-          ingredient={ingredient}
+      {!all.loading && !all.error && ingredients.length === 0 && (
+        <EmptyState
+          title="Chưa có nguyên liệu"
+          text="Nguyên liệu sẽ xuất hiện ở đây khi có dữ liệu."
         />
-      ))}
-    </div>
-  </section>
-)}
+      )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredIngredients.length > 0 ? (
-          filteredIngredients.map((ingredient) => (
-            <IngredientCard key={ingredient.id} ingredient={ingredient} />
-          ))
-        ) : (
-          <p className="text-gray-500">No matching ingredients found.</p>
-        )}
-      </div>
+      {!all.loading && !all.error && ingredients.length > 0 && (
+        <>
+          <Input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Tìm nguyên liệu..."
+            aria-label="Tìm nguyên liệu"
+          />
+
+          <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Lọc theo danh mục">
+            {categories.map((category) => (
+              <button
+                key={category}
+                type="button"
+                aria-pressed={category === selectedCategory}
+                onClick={() => setSelectedCategory(category)}
+                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm font-medium transition duration-200 active:scale-95 ${
+                  category === selectedCategory
+                    ? "border-ink bg-ink text-paper"
+                    : "border-ink/20 bg-paper text-ink/85 hover:border-brick hover:text-brick-deep"
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {showPopular && (
+            <section className="mt-6">
+              <h2 className="mb-3 text-xl font-semibold text-ink">Nguyên liệu phổ biến</h2>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {popular.data.map((ingredient, index) => (
+                  <IngredientCard
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    index={index}
+                    onClick={() => setSelectedId(ingredient.id)}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-8">
+            <h2 className="mb-3 text-xl font-semibold text-ink">
+              {showPopular ? "Tất cả nguyên liệu" : `${filtered.length} nguyên liệu`}
+            </h2>
+
+            {filtered.length > 0 ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filtered.map((ingredient, index) => (
+                  <IngredientCard
+                    key={ingredient.id}
+                    ingredient={ingredient}
+                    index={index}
+                    onClick={() => setSelectedId(ingredient.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="text-ink/70">Không tìm thấy nguyên liệu phù hợp.</p>
+            )}
+          </section>
+        </>
+      )}
+
+      {selectedId && (
+        <IngredientDetailModal id={selectedId} onClose={() => setSelectedId(null)} />
+      )}
     </div>
   );
 }

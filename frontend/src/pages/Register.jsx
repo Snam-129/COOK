@@ -1,125 +1,116 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-
-import Container from "../components/common/Container";
-import Card from "../components/ui/Card";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import AuthCard from "../components/ui/AuthCard";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
-
+import { useAuth } from "../context/AuthContext";
+import { registerUser } from "../services/auth.service";
 import { validateRegisterForm } from "../utils/validation";
-import api from "../services/api";
 
 function Register() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "" });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+
+  if (isAuthenticated) {
+    return <Navigate to="/" replace />;
+  }
+
+  const handleChange = (field) => (event) => {
+    setForm((current) => ({ ...current, [field]: event.target.value }));
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const validationErrors = validateRegisterForm({
-      name,
-      email,
-      password,
-    });
-
+    const validationErrors = validateRegisterForm(form);
     setErrors(validationErrors);
     setServerError("");
 
-    if (Object.keys(validationErrors).length > 0) {
-      return;
-    }
+    if (Object.keys(validationErrors).length > 0) return;
 
     try {
       setLoading(true);
-
-      await api("/auth/register", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          email,
-          password,
-        }),
+      await registerUser({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
       });
-
-      navigate("/login");
+      navigate("/login", { replace: true, state: { registered: true } });
     } catch (error) {
       setServerError(error.message);
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Container>
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center py-8">
-        <Card className="w-full max-w-md">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold">Create Account</h1>
+    <AuthCard
+      title="Tạo tài khoản"
+      subtitle="Tham gia COOK để lưu kho bếp và danh sách đi chợ"
+      footer={
+        <>
+          Đã có tài khoản?{" "}
+          <Link to="/login" className="font-semibold text-brick-deep hover:underline">
+            Đăng nhập
+          </Link>
+        </>
+      }
+    >
+      {serverError && (
+        <p role="alert" className="mb-4 animate-pop rounded-lg bg-brick/10 px-4 py-3 text-sm text-brick-deep">
+          {serverError}
+        </p>
+      )}
 
-            <p className="text-gray-500 mt-1">Create your COOK account</p>
-          </div>
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <Input
+          label="Tên"
+          placeholder="Tên hiển thị của bạn"
+          autoComplete="name"
+          value={form.name}
+          onChange={handleChange("name")}
+          error={errors.name}
+        />
 
-          {serverError && (
-            <p className="mb-4 text-sm text-red-500">{serverError}</p>
-          )}
+        <Input
+          label="Email"
+          type="email"
+          placeholder="ban@example.com"
+          autoComplete="email"
+          value={form.email}
+          onChange={handleChange("email")}
+          error={errors.email}
+        />
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="block mb-1 font-medium">Name</label>
+        <Input
+          label="Mật khẩu"
+          type="password"
+          placeholder="Ít nhất 6 ký tự"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={handleChange("password")}
+          error={errors.password}
+        />
 
-              <Input
-                type="text"
-                placeholder="Enter your name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-              />
-              {errors.name && (
-                <p className="text-sm text-red-500 mt-1">{errors.name}</p>
-              )}
-            </div>
+        <Input
+          label="Nhập lại mật khẩu"
+          type="password"
+          placeholder="Nhập lại mật khẩu"
+          autoComplete="new-password"
+          value={form.confirmPassword}
+          onChange={handleChange("confirmPassword")}
+          error={errors.confirmPassword}
+        />
 
-            <div>
-              <label className="block mb-1 font-medium">Email</label>
-
-              <Input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500 mt-1">{errors.email}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block mb-1 font-medium">Password</label>
-
-              <Input
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-
-              {errors.password && (
-                <p className="text-sm text-red-500 mt-1">{errors.password}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full bg-black text-white">
-              {loading ? "Creating account..." : "Register"}
-            </Button>
-          </form>
-        </Card>
-      </div>
-    </Container>
+        <Button type="submit" variant="dark" size="lg" className="w-full" loading={loading}>
+          {loading ? "Đang tạo tài khoản..." : "Đăng ký"}
+        </Button>
+      </form>
+    </AuthCard>
   );
 }
 
