@@ -107,22 +107,6 @@ function DishDetail() {
           <h1 className="text-4xl font-semibold tracking-tight text-ink sm:text-6xl">
             {dish.name}
           </h1>
-
-          <div className="flex gap-2">
-            <Link
-              to={`/dishes/${dish.id}/edit`}
-              className={buttonClasses("outline", "sm")}
-            >
-              Sửa món
-            </Link>
-            <Button
-              variant="danger"
-              size="sm"
-              onClick={() => setConfirmDelete(true)}
-            >
-              Xóa
-            </Button>
-          </div>
         </div>
 
         <p className="mb-4 mt-3 leading-7 text-ink/75">
@@ -140,7 +124,6 @@ function DishDetail() {
           >
             Độ khó: {dish.difficulty || "Chưa cập nhật"}
           </span>
-
         </div>
       </header>
 
