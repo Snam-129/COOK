@@ -22,7 +22,6 @@ function DishDetail() {
   const cartQuery = useFetch(() => getShoppingList().catch(() => []), []);
 
   const [addingIds, setAddingIds] = useState([]);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (dishQuery.loading) {
     return (
@@ -80,17 +79,6 @@ function DishDetail() {
     if (failed)
       toast.error(`Có ${failed} nguyên liệu chưa thêm được, hãy thử lại`);
     cartQuery.reload();
-  };
-
-  const handleDelete = async () => {
-    try {
-      await deleteDish(id);
-      toast.success("Đã xóa món ăn");
-      navigate("/dishes", { replace: true });
-    } catch (error) {
-      toast.error(error.message);
-      setConfirmDelete(false);
-    }
   };
 
   return (
@@ -224,15 +212,6 @@ function DishDetail() {
           <p className="text-ink/70">Chưa có hướng dẫn chế biến.</p>
         )}
       </section>
-
-      {confirmDelete && (
-        <ConfirmModal
-          title="Xóa món ăn?"
-          message={`Món "${dish.name}" cùng nguyên liệu và các bước sẽ bị xóa vĩnh viễn.`}
-          onConfirm={handleDelete}
-          onClose={() => setConfirmDelete(false)}
-        />
-      )}
     </div>
   );
 }
